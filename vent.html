@@ -147,7 +147,7 @@
       gap: 6px;
       margin-left: auto;
     }
-    .webcam-link, .windguru-link {
+    .webcam-link, .windguru-link, .meteofrance-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -159,10 +159,10 @@
       color: var(--brand);
       background: var(--surface);
     }
-    .webcam-link:hover, .windguru-link:hover { background: var(--bg); }
-    .webcam-link:focus-visible, .windguru-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .webcam-link:hover, .windguru-link:hover, .meteofrance-link:hover { background: var(--bg); }
+    .webcam-link:focus-visible, .windguru-link:focus-visible, .meteofrance-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
     .webcam-link svg { width: 20px; height: 20px; }
-    .windguru-link img { width: 22px; height: 22px; object-fit: contain; }
+    .windguru-link img, .meteofrance-link img { width: 22px; height: 22px; object-fit: contain; }
     .statusbar {
       font-size: 0.86rem;
       color: var(--muted);
@@ -387,6 +387,10 @@
         <label for="newWindguruUrl">Nouvelle station - URL Windguru (facultatif)</label>
         <input id="newWindguruUrl" type="url" placeholder="https://www.windguru.cz/...">
       </div>
+      <div class="field">
+        <label for="newMeteofranceUrl">Nouvelle station - URL Météo-France (facultatif)</label>
+        <input id="newMeteofranceUrl" type="url" placeholder="https://meteofrance.com/...">
+      </div>
       <div class="row">
         <button type="button" id="addStationBtn">Ajouter station</button>
       </div>
@@ -433,6 +437,7 @@
         {
           id: "st_nice",
           windguruUrl: "https://www.windguru.cz/48646",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/saint-laurent-du-var/0612351",
           name: "Saint Laurent du Var - Aéroport",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7690",
@@ -441,6 +446,7 @@
         {
           id: "st_nice_windguru",
           windguruUrl: "https://www.windguru.cz/1346635",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/nice/0608851",
           name: "Nice Aéroport - Windguru",
           provider: "windguru",
           url: "https://www.windguru.cz/station/16418",
@@ -449,6 +455,7 @@
         {
           id: "st_antibes",
           windguruUrl: "https://www.windguru.cz/48645",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/antibes-juan-les-pins/0600451",
           name: "Phare Antibes",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7688",
@@ -458,6 +465,7 @@
         {
           id: "st_cannes",
           windguruUrl: "https://www.windguru.cz/767",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/cannes/0602951",
           name: "Palm Beach Cannes",
           provider: "weatherlink",
           url: "https://www.weatherlink.com/embeddablePage/show/9b7cc9ea56e1473ea49bc089e3f9e5dd/slim",
@@ -466,6 +474,7 @@
         },        {
           id: "st_dramont",
           windguruUrl: "https://www.windguru.cz/681764",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/agay/8311852",
           name: "Dramont Agay",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7681",
@@ -475,6 +484,7 @@
         {
           id: "st_st_raphael",
           windguruUrl: "https://www.windguru.cz/48641",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/saint-raphael/8311851",
           name: "Saint Raphael Lyon de Mer",
           provider: "weatherlink",
           url: "https://www.weatherlink.com/embeddablePage/show/d8f389c51427467eb5c4f266caaf78a9/summary",
@@ -483,6 +493,7 @@
         {
           id: "st_frejus_aerodrome",
           windguruUrl: "https://www.windguru.cz/48640",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/saint-aygulf/8306152",
           name: "Aérodrome Fréjus (Saint Aygulf)",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=83061001",
@@ -491,6 +502,7 @@
         {
           id: "st_hyeres_aeroport",
           windguruUrl: "https://www.windguru.cz/501003",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/hyeres-les-palmiers/8306951",
           name: "Aéroport Hyères (La Londe)",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7667",
@@ -500,6 +512,7 @@
         {
           id: "st_ile_du_levant",
           windguruUrl: "https://www.windguru.cz/14",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/carqueiranne/8303451",
           name: "Ile du Levant (Almanarre)",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7678",
@@ -509,6 +522,7 @@
         {
           id: "st_sete",
           windguruUrl: "https://www.windguru.cz/195",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/sete/3430151",
           name: "Sète",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7641",
@@ -517,6 +531,7 @@
         {
           id: "st_leucate",
           windguruUrl: "https://www.windguru.cz/500997",
+          meteofranceUrl: "https://meteofrance.com/meteo-plages/leucate/1120251",
           name: "Leucate",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7666",
@@ -525,6 +540,7 @@
         {
           id: "st_dakhla_windguru",
           windguruUrl: "https://www.windguru.cz/49315",
+          meteofranceUrl: "https://meteofrance.com/meteo-monde/dakhla/8542188",
           name: "Dakhla - La Tour d'Eole",
           provider: "windguru",
           url: "https://www.windguru.cz/station/3227",
@@ -650,6 +666,9 @@
             windguruUrl: normalizeWebcamUrl(s.windguruUrl === undefined
               ? DEFAULT_SETTINGS.stations.find((station) => station.id === s.id)?.windguruUrl
               : s.windguruUrl),
+            meteofranceUrl: normalizeWebcamUrl(s.meteofranceUrl === undefined
+              ? DEFAULT_SETTINGS.stations.find((station) => station.id === s.id)?.meteofranceUrl
+              : s.meteofranceUrl),
             enabled: s.enabled !== false
           }))
           .filter((s) => s.provider);
@@ -1194,6 +1213,21 @@
           windguruLink.appendChild(windguruIcon);
           actions.appendChild(windguruLink);
         }
+        const meteofranceUrl = normalizeWebcamUrl(station.meteofranceUrl);
+        if (meteofranceUrl) {
+          const meteofranceLink = document.createElement("a");
+          meteofranceLink.className = "meteofrance-link";
+          meteofranceLink.href = meteofranceUrl;
+          meteofranceLink.target = "_blank";
+          meteofranceLink.rel = "noopener noreferrer";
+          meteofranceLink.title = `Météo-France : ${station.name}`;
+          meteofranceLink.setAttribute("aria-label", `Ouvrir Météo-France pour ${station.name} (nouvel onglet)`);
+          const meteofranceIcon = document.createElement("img");
+          meteofranceIcon.src = "https://meteofrance.com/themes/custom/theme_public/dist/img/logo.svg";
+          meteofranceIcon.alt = "";
+          meteofranceLink.appendChild(meteofranceIcon);
+          actions.appendChild(meteofranceLink);
+        }
         const right = document.createElement("div");
         right.className = `chip ${stateClass}`;
         right.textContent = stateText;
@@ -1337,6 +1371,19 @@
         windguru.addEventListener("input", () => { st.windguruUrl = windguru.value; });
         windguruField.append(windguruLabel, windguru);
 
+        const meteofranceField = document.createElement("div");
+        meteofranceField.className = "field";
+        const meteofranceLabel = document.createElement("label");
+        meteofranceLabel.htmlFor = `meteofranceUrl_${idx}`;
+        meteofranceLabel.textContent = "URL Météo-France (facultatif)";
+        const meteofrance = document.createElement("input");
+        meteofrance.id = meteofranceLabel.htmlFor;
+        meteofrance.type = "url";
+        meteofrance.placeholder = "https://meteofrance.com/...";
+        meteofrance.value = st.meteofranceUrl || "";
+        meteofrance.addEventListener("input", () => { st.meteofranceUrl = meteofrance.value; });
+        meteofranceField.append(meteofranceLabel, meteofrance);
+
         const row = document.createElement("div");
         row.className = "row";
 
@@ -1380,7 +1427,7 @@
         p.className = "hint";
         p.textContent = `Fournisseur: ${st.provider || "inconnu"}`;
 
-        box.append(name, url, webcamField, windguruField, p, row);
+        box.append(name, url, webcamField, windguruField, meteofranceField, p, row);
         root.appendChild(box);
       });
     }
@@ -1424,6 +1471,11 @@
           return;
         }
         st.windguruUrl = normalizeWebcamUrl(st.windguruUrl);
+        if (st.meteofranceUrl && st.meteofranceUrl.trim() && !normalizeWebcamUrl(st.meteofranceUrl)) {
+          alert(`URL Météo-France invalide pour ${st.name} : adresse HTTP ou HTTPS requise.`);
+          return;
+        }
+        st.meteofranceUrl = normalizeWebcamUrl(st.meteofranceUrl);
       }
 
       state.settings.relayUrl = relayUrl;
@@ -1455,6 +1507,7 @@
       const url = document.getElementById("newUrl").value.trim();
       const webcamInput = document.getElementById("newWebcamUrl").value.trim();
       const windguruInput = document.getElementById("newWindguruUrl").value.trim();
+      const meteofranceInput = document.getElementById("newMeteofranceUrl").value.trim();
       if (!name || !url) { alert("Nom et URL requis"); return; }
       const webcamUrl = normalizeWebcamUrl(webcamInput);
       if (webcamInput && !webcamUrl) {
@@ -1465,6 +1518,11 @@
       const windguruUrl = normalizeWebcamUrl(windguruInput);
       if (windguruInput && !windguruUrl) {
         alert("URL Windguru invalide : adresse HTTP ou HTTPS requise.");
+        return;
+      }
+      const meteofranceUrl = normalizeWebcamUrl(meteofranceInput);
+      if (meteofranceInput && !meteofranceUrl) {
+        alert("URL Météo-France invalide : adresse HTTP ou HTTPS requise.");
         return;
       }
       if (!provider) {
@@ -1478,12 +1536,14 @@
         url,
         webcamUrl,
         windguruUrl,
+        meteofranceUrl,
         enabled: true
       });
       document.getElementById("newName").value = "";
       document.getElementById("newUrl").value = "";
       document.getElementById("newWebcamUrl").value = "";
       document.getElementById("newWindguruUrl").value = "";
+      document.getElementById("newMeteofranceUrl").value = "";
       renderAdminStations();
     }
 
