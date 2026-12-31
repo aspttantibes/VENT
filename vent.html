@@ -423,6 +423,8 @@
     const DEFAULT_STATION_MIGRATION_KEY = "windsup.default-stations.v1";
     const NICE_WINDGURU_MIGRATION_KEY = "windsup.nice-windguru.v1";
     const DAKHLA_WINDGURU_MIGRATION_KEY = "windsup.dakhla-windguru.v1";
+    const LEGACY_CANNES_WEATHERLINK_URL = "https://www.weatherlink.com/embeddablePage/show/9b7cc9ea56e1473ea49bc089e3f9e5dd/slim";
+    const CANNES_WEATHERLINK_URL = "https://www.weatherlink.com/embeddablePage/show/ca812ad8f2834e358ee4eb8ed67fd7f1/summary";
     const NEW_DEFAULT_STATION_IDS = [
       "st_frejus_aerodrome",
       "st_hyeres_aeroport",
@@ -454,9 +456,9 @@
         },
         {
           id: "st_antibes",
-          windguruUrl: "https://www.windguru.cz/48645",
+          windguruUrl: "https://www.windguru.cz/48644",
           meteofranceUrl: "https://meteofrance.com/meteo-plages/antibes-juan-les-pins/0600451",
-          name: "Phare Antibes",
+          name: "Phare Antibes - Prev Olivette",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7688",
           webcamUrl: "https://pv.viewsurf.com/1214/Port-de-Golfe-Juan-Video-Panoramique?i=NTIzODp1bmRlZmluZWQ",
@@ -468,7 +470,7 @@
           meteofranceUrl: "https://meteofrance.com/meteo-plages/cannes/0602951",
           name: "Palm Beach Cannes",
           provider: "weatherlink",
-          url: "https://www.weatherlink.com/embeddablePage/show/9b7cc9ea56e1473ea49bc089e3f9e5dd/slim",
+          url: CANNES_WEATHERLINK_URL,
           webcamUrl: "https://m.youtube.com/watch?v=8cff6yAO9bw",
           enabled: true
         },        {
@@ -616,6 +618,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
           localStorage.setItem(DAKHLA_WINDGURU_MIGRATION_KEY, "1");
         }
+        if (migrateCannesWeatherlink(settings)) saveSettings(settings);
         return settings;
       } catch {
         return structuredClone(DEFAULT_SETTINGS);
@@ -640,6 +643,13 @@
       } catch {
         return "";
       }
+    }
+
+    function migrateCannesWeatherlink(settings) {
+      const station = settings.stations.find((item) => item.id === "st_cannes" && item.url === LEGACY_CANNES_WEATHERLINK_URL);
+      if (!station) return false;
+      station.url = CANNES_WEATHERLINK_URL;
+      return true;
     }
 
     function mergeSettings(input) {
@@ -676,9 +686,9 @@
       return out;
     }
 
-    function saveSettings() {
+    function saveSettings(settings = state.settings) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
       } catch (e) {
         logDiag(`storage-settings-error: ${String(e)}`);
       }
@@ -690,6 +700,12 @@
       } catch {
         return {};
       }
+    }
+
+    function getStationCache(station) {
+      const entry = state.cache[station.id];
+      const usesCannesYcc = station.url === CANNES_WEATHERLINK_URL || entry?.sourceUrl === CANNES_WEATHERLINK_URL;
+      return usesCannesYcc && entry?.sourceUrl !== station.url ? undefined : entry;
     }
 
     function saveCache() {
@@ -909,18 +925,20 @@
       return match[1];
     }
 
-    function weatherlinkValue(data, name) {
+    function weatherlinkValue(data, name, field = "reportedValue") {
       if (!Array.isArray(data.currConditionValues)) return null;
       const item = data.currConditionValues.find((value) => value && value.sensorDataName === name);
-      if (!item || item.reportedValue === null || item.reportedValue === undefined) return null;
-      if (String(item.unitLabel || "").toLowerCase() !== "knots" && name !== "Wind Direction") return null;
-      return Number.isFinite(Number(item.reportedValue)) ? Number(item.reportedValue) : null;
+      if (!item) return null;
+      if (String(item.unitLabel || "").toLowerCase() !== "knots" && !name.endsWith("Wind Direction")) return null;
+      const reading = item[field];
+      return typeof reading === "number" && Number.isFinite(reading) ? reading : parseNumberFr(reading);
     }
 
     function parseWeatherlinkData(data, station) {
       const lastReceived = Number(data.lastReceived);
-      const measuredAt = Number.isFinite(lastReceived) && lastReceived > 0
-        ? new Date(lastReceived).toISOString()
+      const measuredDate = new Date(lastReceived);
+      const measuredAt = lastReceived > 0 && Number.isFinite(measuredDate.getTime())
+        ? measuredDate.toISOString()
         : null;
       const warnings = [];
       let meanWindKnots = null;
@@ -932,7 +950,23 @@
       let meanPeriod = null;
       let gustPeriod = null;
 
-      if (Array.isArray(data.currConditionValues)) {
+      if (station.url === CANNES_WEATHERLINK_URL) {
+        // WeatherLink shows 1-minute averages in the "Current" column for WLL gateways.
+        currentWindKnots = weatherlinkValue(data, "1 Min Avg Wind Speed", "convertedValue");
+        if (currentWindKnots === null || currentWindKnots < 0) {
+          currentWindKnots = null;
+          warnings.push("Vitesse du vent courant indisponible");
+        }
+        gustKnots = weatherlinkValue(data, "2 Min High Wind Speed", "convertedValue");
+        if (gustKnots !== null && gustKnots >= 0) {
+          gustPeriod = "2 min";
+        } else {
+          gustKnots = null;
+          warnings.push("Rafale sur 2 min indisponible");
+        }
+        directionDegrees = weatherlinkValue(data, "1 Min Scalar Avg Wind Direction", "value");
+        if (directionDegrees !== null && (directionDegrees < 0 || directionDegrees > 360)) directionDegrees = null;
+      } else if (Array.isArray(data.currConditionValues)) {
         meanWindKnots = weatherlinkValue(data, "10 Min Avg Wind Speed");
         gustKnots = weatherlinkValue(data, "10 Min High Wind Speed");
         directionDegrees = weatherlinkValue(data, "Wind Direction");
@@ -1036,7 +1070,8 @@
       if (state.refreshingStationIds.has(station.id)) return;
       state.refreshingStationIds.add(station.id);
       const started = nowIso();
-      const entry = state.cache[station.id] || { stationId: station.id };
+      const entry = getStationCache(station) || { stationId: station.id };
+      entry.sourceUrl = station.url;
       entry.lastAttempt = started;
       entry.lastAttemptStatus = "running";
       state.cache[station.id] = entry;
@@ -1126,7 +1161,7 @@
 
       for (const station of state.settings.stations) {
         if (!station.enabled) continue;
-        const c = state.cache[station.id] || {};
+        const c = getStationCache(station) || {};
         const obs = c.lastSuccessObservation || null;
         const staleMin = obs ? minutesAgo(obs.measuredAt) : null;
         const isOld = staleMin !== null && staleMin > state.settings.staleMinutes;
@@ -1136,14 +1171,16 @@
 
         const meanRounded = obs && obs.meanWindKnots !== null ? Math.round(obs.meanWindKnots) : null;
         const gustRounded = obs && obs.gustKnots !== null ? Math.round(obs.gustKnots) : null;
-        const currentOnly = Boolean(obs && obs.currentWindKnots !== null
-          && obs.meanWindKnots === null && obs.gustKnots === null);
+        const currentRounded = Number.isFinite(obs?.currentWindKnots) ? Math.round(obs.currentWindKnots) : null;
+        const isCannesYcc = station.url === CANNES_WEATHERLINK_URL;
+        const showCurrentWind = isCannesYcc
+          || Boolean(obs && currentRounded !== null && obs.meanWindKnots === null && obs.gustKnots === null);
 
         let stateText = "Indisponible";
         let stateClass = "state-warn";
         if (c.lastAttemptStatus === "running") { stateText = "Actualisation en cours"; stateClass = "state-warn"; }
         else if (c.lastAttemptStatus === "ok") {
-          const currentSourceComplete = obs && obs.currentWindKnots !== null
+          const currentSourceComplete = !isCannesYcc && obs && obs.currentWindKnots !== null
             && obs.directionDegrees !== null && obs.measuredAt !== null;
           const incomplete = station.provider === "windguru"
             ? !obs || staleMin === null
@@ -1164,7 +1201,7 @@
         nameBtn.className = "name-link";
         nameBtn.textContent = station.name;
         nameBtn.addEventListener("click", () => window.open(station.url, "_blank", "noopener"));
-        const primaryWind = currentOnly && isOld ? null : obs && obs.meanWindKnots !== null
+        const primaryWind = showCurrentWind && isOld ? null : obs && obs.meanWindKnots !== null
           ? obs.meanWindKnots
           : obs && obs.currentWindKnots !== null
             ? obs.currentWindKnots
@@ -1249,14 +1286,14 @@
         mean.textContent = `Moyen ${meanRounded === null ? "-" : meanRounded + " nd"}`;
         const gust = document.createElement("span");
         gust.className = gustRounded === null ? "" : pickWindClass(gustRounded);
-        gust.textContent = `Raf. ${gustRounded === null ? "-" : gustRounded + " nd"}`;
+        gust.textContent = `${isCannesYcc ? "Raf. 2 min :" : "Raf."} ${gustRounded === null ? "-" : gustRounded + " nd"}`;
         const dir = document.createElement("span");
         if (!obs) {
           dir.textContent = "Dir. -";
         } else {
           dir.textContent = `${obs.directionLabel || "Variable"}${obs.directionDegrees === null ? "" : " " + Math.round(obs.directionDegrees) + "deg"}`;
         }
-        if (currentOnly) {
+        if (showCurrentWind) {
           if (isOld) {
             const oldMeasurement = document.createElement("span");
             oldMeasurement.className = "state-warn";
@@ -1264,9 +1301,11 @@
             lineMain.append(oldMeasurement);
           } else {
             const measured = document.createElement("span");
-            measured.className = pickWindClass(Math.round(obs.currentWindKnots));
-            measured.textContent = `Vent mesuré ${Math.round(obs.currentWindKnots)} nd`;
-            lineMain.append(measured, dir);
+            measured.className = currentRounded === null ? "" : pickWindClass(currentRounded);
+            measured.textContent = `Vent mesuré ${currentRounded === null ? "-" : currentRounded + " nd"}`;
+            lineMain.append(measured);
+            if (isCannesYcc) lineMain.append(gust);
+            lineMain.append(dir);
           }
         } else {
           if (Number.isFinite(obs?.minWindKnots)) {
@@ -1577,6 +1616,7 @@
       }
       const merged = mergeSettings(parsed.settings);
       if (!confirm("Importer remplace la configuration actuelle. Continuer ?")) return;
+      migrateCannesWeatherlink(merged);
       state.settings = merged;
       saveSettings();
       markDefaultStationMigrationComplete();
