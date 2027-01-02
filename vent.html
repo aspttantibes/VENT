@@ -443,6 +443,7 @@
           name: "Saint Laurent du Var - Aéroport",
           provider: "meteociel",
           url: "https://www.meteociel.fr/temps-reel/obs_villes.php?affint=1&code2=7690",
+          webcamUrl: "https://www.youtube.com/watch?v=3qAzsu4LHTE",
           enabled: false
         },
         {
@@ -452,7 +453,8 @@
           name: "Nice Aéroport - Windguru",
           provider: "windguru",
           url: "https://www.windguru.cz/station/16418",
-          enabled: true
+           webcamUrl: "https://www.youtube.com/watch?v=3qAzsu4LHTE",
+        enabled: true
         },
         {
           id: "st_antibes",
@@ -1286,7 +1288,7 @@
         mean.textContent = `Moyen ${meanRounded === null ? "-" : meanRounded + " nd"}`;
         const gust = document.createElement("span");
         gust.className = gustRounded === null ? "" : pickWindClass(gustRounded);
-        gust.textContent = `${isCannesYcc ? "Raf. 2 min :" : "Raf."} ${gustRounded === null ? "-" : gustRounded + " nd"}`;
+        gust.textContent = `${isCannesYcc ? "Raf. :" : "Raf."} ${gustRounded === null ? "-" : gustRounded + " nd"}`;
         const dir = document.createElement("span");
         if (!obs) {
           dir.textContent = "Dir. -";
@@ -1302,7 +1304,7 @@
           } else {
             const measured = document.createElement("span");
             measured.className = currentRounded === null ? "" : pickWindClass(currentRounded);
-            measured.textContent = `Vent mesuré ${currentRounded === null ? "-" : currentRounded + " nd"}`;
+            measured.textContent = `Vent ${currentRounded === null ? "-" : currentRounded + " nd"}`;
             lineMain.append(measured);
             if (isCannesYcc) lineMain.append(gust);
             lineMain.append(dir);
